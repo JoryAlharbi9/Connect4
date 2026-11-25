@@ -74,11 +74,6 @@ public class Board extends JFrame {
                     titleR.setForeground(Colours.red);
                     title.add(titleR);
 
-                    // Changing the user's turn
-                    Game.getInstance().setTurn(
-                        Game.getInstance().getTurn() + 1
-                    );
-
                 } else {
 
                     // Formatting the Player 2's turn title
@@ -88,10 +83,6 @@ public class Board extends JFrame {
                     titleY.setForeground(Colours.yellow);
                     title.add(titleY);
 
-                    // Changing the user's turn
-                    Game.getInstance().setTurn(
-                        Game.getInstance().getTurn() + 1
-                    );
                 }
 
                 // Adding the column selector buttons

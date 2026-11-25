@@ -1,6 +1,6 @@
 
 // ************************ MY REPO ************************
-//Import packages
+// Import packages
 import java.util.*;
 
 public class Game {
@@ -20,8 +20,13 @@ public class Game {
 	private int draws = 0;
 	private int gamesPlayed = 0;
 
+	// State Pattern variable
+	private GameState currentState;
+
 	// 3- Private Constructor
-	private Game() { }
+	private Game() {
+		this.currentState = new Player1TurnState();
+	}
 
 	// 4- Global Access Point
 	public static Game getInstance() {
@@ -29,6 +34,15 @@ public class Game {
 			instance = new Game();
 		}
 		return instance;
+	}
+
+	// State Getters and Setters
+	public GameState getState() {
+		return currentState;
+	}
+
+	public void setState(GameState state) {
+		this.currentState = state;
 	}
 
 	// 5- Getters and Setters
@@ -62,61 +76,28 @@ public class Game {
 	public int getGamesPlayed() { return gamesPlayed; }
 	public void incrementGamesPlayed() { this.gamesPlayed++; }
 
-	// reset the board matrix for a new game
+	// Reset the board matrix and state for a new game
 	public void resetBoard() {
 		this.board = new int[6][7];
 		this.winner = false;
 		this.draw = false;
 		this.turn = 1;
+		this.currentState = new Player1TurnState();
 	}
 
-	// User makes a turn class
+	// Delegate turn handling to the current state
 	public void setColumnNumber(int col) {
-
-		// Checking if turn is valid
-		col -= 1;
-		boolean validTurn = false;
-		for (int i = 5; i > -1; i--) {
-
-			// If the space is empty
-			if (board[i][col] == 0) {
-				// Turn is valid
-				validTurn = true;
-
-				// Player 1's token
-				if (turn % 2 == 0 || turn == 1) {
-					board[i][col] = 1;
-				}
-
-				// Player 2's token
-				else {
-					board[i][col] = 2;
-				}
-				break;
-			}
-		}
-
-		// If an invalid turn, redo the move
-		if (!validTurn) {
-			turn -= 1;
-		}
-
-		// Check if someone has won
-		checkForWin();
-
-		// Check for draw circumstance
-		if (!winner && turn == 43) {
-			draw = true;
+		if (currentState != null) {
+			currentState.handleMove(this, col - 1);
 		}
 
 		// Set up a new board after turn using Facade
 		GameFacade gameFacade = new GameFacade();
 		gameFacade.refreshBoard();
-
 	}
 
-	// Check if someone has won class
-	private void checkForWin() {
+	// Check if someone has won
+	public void checkForWin() {
 		// Vertical check
 		for (int c = 0; c < 7; c++) {
 			for (int r = 0; r < 3; r++) {
@@ -156,7 +137,5 @@ public class Game {
 				}
 			}
 		}
-
 	}
-
 }
