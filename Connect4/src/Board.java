@@ -1,15 +1,9 @@
-
 // Import packages
 import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
 
 public class Board extends JFrame {
-
-    // Declare title variables
-    private JLabel titleY;
-    private JLabel titleR;
-    private JLabel titleD;
 
     // Creating the board screen class
     public Board() {
@@ -55,153 +49,60 @@ public class Board extends JFrame {
 
         add(panel, BorderLayout.CENTER);
 
-        // Setting up the title
+        // Setting up the title from current game state
         JPanel title = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        GameState state = Game.getInstance().getState();
 
-        // If there is no winner
-        if (!Game.getInstance().isWinner()) {
+        // Display state-specific title text and color
+        JLabel statusLabel = new JLabel();
+        statusLabel.setFont(new Font("SANS SERIF", Font.BOLD, 80));
+        statusLabel.setText(state.getTitleText(Game.getInstance()));
+        statusLabel.setForeground(state.getTitleColor(Game.getInstance()));
+        title.add(statusLabel);
 
-            // If the game is not drawn
-            if (!Game.getInstance().isDraw()) {
+        if (!state.isGameOver()) {
+            // Adding the column selector buttons
+            JPanel buttonPanel = new JPanel(
+                new FlowLayout(FlowLayout.CENTER, 20, 0)
+            );
 
-                // If it's Player 1's turn
-                if (Game.getInstance().getTurn() % 2 == 1) {
+            for (int i = 0; i < 7; i++) {
 
-                    // Formatting the Player 1's turn title
-                    titleR = new JLabel();
-                    titleR.setFont(new Font("SANS SERIF", Font.BOLD, 80));
-                    titleR.setText("PLAYER 1'S TURN");
-                    titleR.setForeground(Colours.red);
-                    title.add(titleR);
+                int columnNumber = i + 1;
 
-                } else {
+                // Create button builder
+                ButtonBuilder buttonBuilder =
+                    new GameButtonBuilder("" + (i + 1));
 
-                    // Formatting the Player 2's turn title
-                    titleY = new JLabel();
-                    titleY.setFont(new Font("SANS SERIF", Font.BOLD, 80));
-                    titleY.setText("PLAYER 2'S TURN");
-                    titleY.setForeground(Colours.yellow);
-                    title.add(titleY);
+                // Create director
+                ButtonDirector director =
+                    new ButtonDirector(buttonBuilder);
 
-                }
-
-                // Adding the column selector buttons
-                JPanel buttonPanel = new JPanel(
-                    new FlowLayout(FlowLayout.CENTER, 20, 0)
+                // Build the button
+                director.makeGameButton(
+                    new Font("SANS SERIF", Font.BOLD, 50),
+                    Colours.buttonbkgnd,
+                    Color.BLACK,
+                    new Dimension(100, 80)
                 );
 
-                for (int i = 0; i < 7; i++) {
+                // Get the button
+                JButton button = buttonBuilder.getButton();
 
-                    int columnNumber = i + 1;
+                button.addActionListener(new ActionListener() {
+                    public void actionPerformed(ActionEvent e) {
+                        Game.getInstance().setColumnNumber(columnNumber);
+                        dispose();
+                    }
+                });
 
-                    // Create button builder
-                    ButtonBuilder buttonBuilder =
-                        new GameButtonBuilder("" + (i + 1));
-
-                    // Create director
-                    ButtonDirector director =
-                        new ButtonDirector(buttonBuilder);
-
-                    // Build the button
-                    director.makeGameButton(
-                        new Font("SANS SERIF", Font.BOLD, 50),
-                        Colours.buttonbkgnd,
-                        Color.BLACK,
-                        new Dimension(100, 80)
-                    );
-
-                    // Get the button
-                    JButton button = buttonBuilder.getButton();
-
-                    button.addActionListener(new ActionListener() {
-                        public void actionPerformed(ActionEvent e) {
-                            Game.getInstance().setColumnNumber(columnNumber);
-                            dispose();
-                        }
-                    });
-
-                    buttonPanel.add(button);
-                }
-
-                add(buttonPanel, BorderLayout.SOUTH);
-
-            } else {
-
-                // Formatting draw title
-                titleD = new JLabel();
-                titleD.setFont(new Font("SANS SERIF", Font.BOLD, 80));
-                titleD.setText("DRAW");
-                titleD.setForeground(Colours.heading);
-                title.add(titleD);
-
-                // Adding the exit button
-                exitButton(50);
-
-                // Updating stats
-                Game.getInstance().setRecentWinner(0);
-                Game.getInstance().incrementDraws();
+                buttonPanel.add(button);
             }
 
+            add(buttonPanel, BorderLayout.SOUTH);
         } else {
-
-            // If Player 1 won
-            if ((Game.getInstance().getTurn() - 1) % 2 == 1) {
-
-                // Formatting Player 1 win title
-                titleR = new JLabel();
-                titleR.setFont(new Font("SANS SERIF", Font.BOLD, 80));
-                titleR.setText("PLAYER 1 WINS");
-                titleR.setForeground(Colours.red);
-                title.add(titleR);
-
-                // Updating stats
-                Game.getInstance().incrementP1wins();
-
-                if (Game.getInstance().getRecentWinner() == 1
-                        || Game.getInstance().getGamesPlayed() == 1) {
-
-                    Game.getInstance().setStreak(
-                        Game.getInstance().getStreak() + 1
-                    );
-
-                } else {
-                    Game.getInstance().setStreak(1);
-                }
-
-                Game.getInstance().setRecentWinner(1);
-
-            } else {
-
-                // Formatting Player 2 win title
-                titleY = new JLabel();
-                titleY.setFont(new Font("SANS SERIF", Font.BOLD, 80));
-                titleY.setText("PLAYER 2 WINS");
-                titleY.setForeground(Colours.yellow);
-                title.add(titleY);
-
-                // Updating stats
-                Game.getInstance().incrementP2wins();
-
-                if (Game.getInstance().getRecentWinner() == 2
-                        || Game.getInstance().getGamesPlayed() == 1) {
-
-                    Game.getInstance().setStreak(
-                        Game.getInstance().getStreak() + 1
-                    );
-
-                } else {
-                    Game.getInstance().setStreak(1);
-                }
-
-                Game.getInstance().setRecentWinner(2);
-            }
-
             // Adding the exit button
             exitButton(50);
-
-            // Resetting variables
-            Game.getInstance().setWinner(false);
-            Game.getInstance().setTurn(1);
         }
 
         // Adding the title to the JFrame

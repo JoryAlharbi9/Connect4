@@ -43,6 +43,9 @@ public class Game {
 
 	public void setState(GameState state) {
 		this.currentState = state;
+		if (this.currentState != null) {
+			this.currentState.onEnter(this);
+		}
 	}
 
 	// 5- Getters and Setters
@@ -75,6 +78,18 @@ public class Game {
 
 	public int getGamesPlayed() { return gamesPlayed; }
 	public void incrementGamesPlayed() { this.gamesPlayed++; }
+
+	// Check if all cells on the 6x7 board are occupied
+	public boolean isBoardFull() {
+		for (int r = 0; r < 6; r++) {
+			for (int c = 0; c < 7; c++) {
+				if (board[r][c] == 0) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
 
 	// Reset the board matrix and state for a new game
 	public void resetBoard() {
