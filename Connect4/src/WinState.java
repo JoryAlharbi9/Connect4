@@ -35,23 +35,13 @@ public class WinState implements GameState {
 
     @Override
     public void onEnter(Game game) {
-        // Update winner statistics
-        if (winner == 2) {
-            game.incrementP2wins();
-        } else {
-            game.incrementP1wins();
-        }
-
-        // Compare with the previous winner before replacing it
-        if (game.getRecentWinner() == winner || game.getGamesPlayed() == 1) {
-            game.setStreak(game.getStreak() + 1);
-        } else {
-            game.setStreak(1);
-        }
-        game.setRecentWinner(winner);
-
         // Reset round flags for the next game
         game.setWinner(false);
         game.setTurn(1);
+    }
+    
+    // Lets observers know who won this round
+    public int getWinner() {
+        return winner;
     }
 }

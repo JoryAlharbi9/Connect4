@@ -25,8 +25,6 @@ public class DrawState implements GameState {
 
     @Override
     public void onEnter(Game game) {
-        // Update draw statistics upon entering the draw state
-        game.setRecentWinner(0);
-        game.incrementDraws();
+        // No special setup required when entering the draw state
     }
 }

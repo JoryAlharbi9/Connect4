@@ -20,6 +20,21 @@ public class Game {
 	private int draws = 0;
 	private int gamesPlayed = 0;
 
+	// Observer Pattern: registered observers
+	private final List<GameObserver> observers = new ArrayList<>();
+
+	public void attach(GameObserver observer) {
+		if (!observers.contains(observer)) {
+			observers.add(observer);
+		}
+	}
+
+	private void notifyObservers() {
+		for (GameObserver observer : observers) {
+			observer.update();
+		}
+	}
+	
 	// State Pattern variable
 	private GameState currentState;
 
@@ -105,10 +120,8 @@ public class Game {
 		if (currentState != null) {
 			currentState.handleMove(this, col - 1);
 		}
-
-		// Set up a new board after turn using Facade
-		GameFacade gameFacade = new GameFacade();
-		gameFacade.refreshBoard();
+		// Notify observers after handling the move attempt
+		notifyObservers();
 	}
 
 	// Check if someone has won
